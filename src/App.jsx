@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { 
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+  useParams
+} from 'react-router-dom';
+import { 
   LayoutDashboard, 
   Package, 
   Link as LinkIcon, 
@@ -60,36 +68,45 @@ const vmosApiCall = async (endpoint, method = 'POST', body = {}, credentials = {
 const LoginScreen = ({ onAuth }) => {
   const [pass, setPass] = useState('');
   const [error, setError] = useState(false);
+  const navigate = useNavigate();
 
   const handleLogin = () => {
     if (pass === 'Louren123#') {
       onAuth(true);
+      navigate('/dashboard');
     } else {
       setError(true);
     }
   };
 
   return (
-    <div className="min-h-screen bg-black flex items-center justify-center p-4 font-sans">
-      <div className="bg-zinc-900 p-8 rounded-3xl border border-zinc-800 w-full max-w-md shadow-2xl text-center">
-        <div className="w-20 h-20 bg-red-600 rounded-2xl flex items-center justify-center mx-auto mb-6 rotate-3">
-          <Lock className="text-white" size={40} />
+    <div className="min-h-screen bg-black flex items-center justify-center p-4 font-sans relative overflow-hidden">
+      <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-red-600/20 rounded-full blur-[120px] pointer-events-none"></div>
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-red-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+      
+      <div className="bg-zinc-900/50 backdrop-blur-xl p-10 rounded-[32px] border border-zinc-800 w-full max-w-md shadow-[0_20px_50px_rgba(0,0,0,0.5)] text-center z-10">
+        <div className="w-24 h-24 bg-gradient-to-br from-red-500 to-red-700 rounded-3xl flex items-center justify-center mx-auto mb-8 rotate-3 shadow-lg shadow-red-600/30">
+          <Lock className="text-white" size={48} />
         </div>
-        <h2 className="text-3xl font-black text-white mb-2">GUANA <span className="text-red-600">7</span></h2>
-        <p className="text-zinc-400 mb-8">Acesso Restrito ao Administrador</p>
+        <h2 className="text-4xl font-black text-white mb-3 tracking-tight">
+          GUANA <span className="text-red-600">7</span>
+        </h2>
+        <p className="text-zinc-500 mb-10 font-medium">Acesso Restrito ao Administrador</p>
         
-        <div className="space-y-4">
-          <input 
-            type="password" 
-            className="w-full bg-black border border-zinc-700 p-4 rounded-xl text-white outline-none focus:border-red-600 transition-all"
-            placeholder="Senha de Acesso"
-            value={pass}
-            onChange={e => setPass(e.target.value)}
-          />
-          {error && <p className="text-red-500 text-sm">Senha incorreta!</p>}
+        <div className="space-y-5">
+          <div className="relative group">
+            <input 
+              type="password" 
+              className="w-full bg-black/50 border border-zinc-700 p-4 rounded-2xl text-white outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/20 transition-all placeholder:text-zinc-600"
+              placeholder="Senha de Acesso"
+              value={pass}
+              onChange={e => setPass(e.target.value)}
+            />
+          </div>
+          {error && <p className="text-red-500 text-sm font-medium animate-bounce">Senha incorreta!</p>}
           <button 
             onClick={handleLogin}
-            className="w-full bg-red-600 text-white py-4 rounded-xl font-bold hover:bg-red-700 transition-all shadow-lg shadow-red-900/20"
+            className="w-full bg-red-600 text-white py-4 rounded-2xl font-bold hover:bg-red-700 transition-all shadow-xl shadow-red-900/40 active:scale-95"
           >
             Entrar no Painel
           </button>
@@ -113,7 +130,6 @@ const AdminDashboard = ({ settings, setSettings, products, setProducts, sales })
 
   return (
     <div className="flex h-screen bg-black text-white font-sans">
-      {/* Sidebar Idêntica ao Savage */}
       <aside className="w-64 bg-zinc-950 border-r border-zinc-800 flex flex-col">
         <div className="p-6 text-2xl font-black tracking-tighter border-b border-zinc-800 flex items-center gap-2">
           <div className="bg-red-600 w-8 h-8 rounded flex items-center justify-center text-sm">S</div>
@@ -144,34 +160,40 @@ const AdminDashboard = ({ settings, setSettings, products, setProducts, sales })
 
       <main className="flex-1 overflow-y-auto p-8 bg-black">
         {activeTab === 'dashboard' && (
-          <div className="space-y-8">
-            <div className="flex justify-between items-center">
-              <h1 className="text-2xl font-bold">Olá, Administrador</h1>
+          <div className="space-y-8 animate-in fade-in duration-500">
+            <div className="flex justify-between items-end">
+              <div>
+                <h1 className="text-3xl font-black tracking-tight">Olá, Administrador</h1>
+                <p className="text-zinc-500 font-medium">Bem-vindo ao centro de comando do Guana 7.</p>
+              </div>
               <div className="flex gap-4">
-                <div className="bg-zinc-900 p-4 rounded-xl border border-zinc-800">
-                  <p className="text-zinc-500 text-xs uppercase font-bold">Receita Total</p>
-                  <p className="text-xl font-bold text-yellow-500">0.00 MZN</p>
+                <div className="bg-zinc-900/50 p-5 rounded-2xl border border-zinc-800 backdrop-blur-sm min-w-[160px]">
+                  <p className="text-zinc-500 text-xs uppercase font-black mb-1">Receita Total</p>
+                  <p className="text-2xl font-black text-yellow-500">0.00 <span className="text-xs text-zinc-600">MZN</span></p>
                 </div>
-                <div className="bg-zinc-900 p-4 rounded-xl border border-zinc-800">
-                  <p className="text-zinc-500 text-xs uppercase font-bold">Vendas Sucedidas</p>
-                  <p className="text-xl font-bold text-green-500">0</p>
+                <div className="bg-zinc-900/50 p-5 rounded-2xl border border-zinc-800 backdrop-blur-sm min-w-[160px]">
+                  <p className="text-zinc-500 text-xs uppercase font-black mb-1">Vendas Sucedidas</p>
+                  <p className="text-2xl font-black text-green-500">0</p>
                 </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2 bg-zinc-900 p-6 rounded-2xl border border-zinc-800 h-64 flex flex-col items-center justify-center text-zinc-600">
-                <p className="font-medium">SEM VENDAS NESTE PERÍODO</p>
-                <p className="text-sm">Gráfico de Desempenho</p>
+              <div className="lg:col-span-2 bg-zinc-900/30 p-8 rounded-[2rem] border border-zinc-800 h-80 flex flex-col items-center justify-center text-center group hover:border-red-600/50 transition-all">
+                <div className="w-16 h-16 bg-zinc-800 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+                  <LayoutDashboard className="text-zinc-600" />
+                </div>
+                <p className="font-black text-zinc-500 uppercase tracking-widest">Sem vendas neste período</p>
+                <p className="text-zinc-600 text-sm mt-1">O gráfico de desempenho aparecerá aqui.</p>
               </div>
-              <div className="bg-zinc-900 p-6 rounded-2xl border border-zinc-800">
-                <h3 className="font-bold mb-4 text-zinc-400">Carteiras</h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between p-3 bg-black rounded-lg border border-zinc-800">
-                    <span>M-Pesa</span> <span className="font-bold">0.00 MZN</span>
+              <div className="bg-zinc-900/50 p-6 rounded-[2rem] border border-zinc-800 backdrop-blur-sm">
+                <h3 className="font-black mb-6 text-zinc-400 uppercase text-sm tracking-wider">Carteiras Ativas</h3>
+                <div className="space-y-4">
+                  <div className="flex justify-between p-4 bg-black/40 rounded-2xl border border-zinc-800 hover:border-zinc-700 transition-all">
+                    <span className="font-medium text-zinc-400">M-Pesa</span> <span className="font-black text-white">0.00 MZN</span>
                   </div>
-                  <div className="flex justify-between p-3 bg-black rounded-lg border border-zinc-800">
-                    <span>e-Mola</span> <span className="font-bold">0.00 MZN</span>
+                  <div className="flex justify-between p-4 bg-black/40 rounded-2xl border border-zinc-800 hover:border-zinc-700 transition-all">
+                    <span className="font-medium text-zinc-400">e-Mola</span> <span className="font-black text-white">0.00 MZN</span>
                   </div>
                 </div>
               </div>
@@ -180,40 +202,52 @@ const AdminDashboard = ({ settings, setSettings, products, setProducts, sales })
         )}
 
         {activeTab === 'products' && (
-          <div className="space-y-6">
+          <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex justify-between items-center">
-              <h1 className="text-2xl font-bold">Produtos</h1>
+              <h1 className="text-3xl font-black tracking-tight">Produtos</h1>
               <button 
                 onClick={addProduct}
-                className="bg-red-600 text-white px-6 py-2 rounded-lg font-bold flex items-center gap-2 hover:bg-red-700 transition-all"
+                className="bg-red-600 text-white px-6 py-3 rounded-2xl font-bold flex items-center gap-2 hover:bg-red-700 transition-all shadow-lg shadow-red-600/20 active:scale-95"
               >
-                <Plus size={20} /> Adicionar produto
+                <Plus size={20} /> Adicionar Produto
               </button>
             </div>
 
-            <div className="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 mb-6">
-              <h3 className="text-zinc-400 font-medium mb-4">Os teus produtos, a faturar 24/7</h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <input className="bg-black border border-zinc-700 p-3 rounded-lg text-white" placeholder="Nome do Produto" value={newProduct.name} onChange={e => setNewProduct({...newProduct, name: e.target.value})} />
-                <input className="bg-black border border-zinc-700 p-3 rounded-lg text-white" placeholder="Valor (MZN)" value={newProduct.price} onChange={e => setNewProduct({...newProduct, price: e.target.value})} />
-                <input className="bg-black border border-zinc-700 p-3 rounded-lg text-white" placeholder="Número Destinatário" value={newProduct.destination} onChange={e => setNewProduct({...newProduct, destination: e.target.value})} />
+            <div className="bg-zinc-900/50 p-8 rounded-[2rem] border border-zinc-800 backdrop-blur-sm">
+              <h3 className="text-zinc-400 font-bold mb-6 text-sm uppercase tracking-wider">Configuração de Novo Produto</h3>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-zinc-500 uppercase ml-1">Nome</label>
+                  <input className="w-full bg-black border border-zinc-700 p-4 rounded-xl text-white outline-none focus:border-red-600 transition-all" placeholder="Ex: Premium Plan" value={newProduct.name} onChange={e => setNewProduct({...newProduct, name: e.target.value})} />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-zinc-500 uppercase ml-1">Valor (MZN)</label>
+                  <input className="w-full bg-black border border-zinc-700 p-4 rounded-xl text-white outline-none focus:border-red-600 transition-all" placeholder="247" value={newProduct.price} onChange={e => setNewProduct({...newProduct, price: e.target.value})} />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-zinc-500 uppercase ml-1">Destinatário</label>
+                  <input className="w-full bg-black border border-zinc-700 p-4 rounded-xl text-white outline-none focus:border-red-600 transition-all" placeholder="84XXXXXXX" value={newProduct.destination} onChange={e => setNewProduct({...newProduct, destination: e.target.value})} />
+                </div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {products.map(p => (
-                <div key={p.id} className="bg-zinc-900 p-4 rounded-2xl border border-zinc-800 hover:border-red-600 transition-all group">
-                  <div className="bg-red-600 aspect-square rounded-xl mb-4 flex items-center justify-center text-white font-black text-2xl">
+                <div key={p.id} className="bg-zinc-900/50 p-6 rounded-[2rem] border border-zinc-800 hover:border-red-600/50 transition-all group relative overflow-hidden">
+                  <div className="absolute top-0 right-0 p-4">
+                    <span className="bg-green-500/10 text-green-500 text-[10px] px-3 py-1 rounded-full font-black uppercase border border-green-500/20">Ativo</span>
+                  </div>
+                  <div className="bg-gradient-to-br from-red-500 to-red-700 aspect-square rounded-2xl mb-6 flex items-center justify-center text-white font-black text-4xl shadow-xl shadow-red-600/20 group-hover:scale-105 transition-transform">
                     {p.name.charAt(0)}
                   </div>
-                  <div className="flex justify-between items-start mb-2">
-                    <h4 className="font-bold text-lg">{p.name}</h4>
-                    <span className="bg-green-600 text-white text-[10px] px-2 py-1 rounded font-bold uppercase">Aprovado</span>
-                  </div>
-                  <p className="text-zinc-400 font-bold mb-4">{p.price} MZN</p>
-                  <div className="flex gap-2">
-                    <button className="flex-1 bg-zinc-800 p-2 rounded-lg text-sm hover:bg-zinc-700">Copiar Link</button>
-                    <button onClick={() => deleteProduct(p.id)} className="bg-zinc-800 p-2 rounded-lg text-red-500 hover:bg-red-900/20"><Trash2 size={18}/></button>
+                  <h4 className="font-black text-xl mb-1">{p.name}</h4>
+                  <p className="text-zinc-500 font-bold text-lg mb-6">{p.price} <span className="text-sm font-medium">MZN</span></p>
+                  <div className="flex gap-3">
+                    <button onClick={() => {
+                      navigator.clipboard.writeText(`https://guana7.com/checkout/${p.id}`);
+                      alert('Link copiado!');
+                    }} className="flex-1 bg-zinc-800 p-3 rounded-xl text-sm font-bold hover:bg-zinc-700 transition-all">Copiar Link</button>
+                    <button onClick={() => deleteProduct(p.id)} className="bg-zinc-800 p-3 rounded-xl text-red-500 hover:bg-red-900/30 transition-all"><Trash2 size={18}/></button>
                   </div>
                 </div>
               ))}
@@ -222,48 +256,48 @@ const AdminDashboard = ({ settings, setSettings, products, setProducts, sales })
         )}
 
         {activeTab === 'sales' && (
-          <div className="space-y-6">
+          <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex justify-between items-center">
-              <h1 className="text-2xl font-bold">Vendas Detalhadas</h1>
-              <button className="bg-red-600 text-white px-4 py-2 rounded-lg font-bold text-sm">Relatório de Vendas</button>
+              <h1 className="text-3xl font-black tracking-tight">Vendas Detalhadas</h1>
+              <button className="bg-red-600 text-white px-6 py-3 rounded-2xl font-bold text-sm hover:bg-red-700 transition-all shadow-lg shadow-red-600/20">Relatório de Vendas</button>
             </div>
             
-            <div className="bg-zinc-900 p-4 rounded-2xl border border-zinc-800 flex flex-wrap gap-4 items-center">
+            <div className="bg-zinc-900/50 p-4 rounded-2xl border border-zinc-800 flex flex-wrap gap-4 items-center backdrop-blur-sm">
               <div className="relative flex-1 min-w-[200px]">
-                <Search className="absolute left-3 top-2.5 text-zinc-500" size={18} />
-                <input className="w-full bg-black border border-zinc-700 pl-10 p-2 rounded-lg text-sm" placeholder="Pesquisar venda..." />
+                <Search className="absolute left-4 top-3 text-zinc-500" size={18} />
+                <input className="w-full bg-black border border-zinc-700 pl-11 p-3 rounded-xl text-sm outline-none focus:border-red-600 transition-all" placeholder="Pesquisar venda..." />
               </div>
               <div className="flex gap-2">
-                <button className="bg-black border border-zinc-700 p-2 rounded-lg flex items-center gap-2 text-sm text-zinc-400"><Filter size={16}/> Produto</button>
-                <button className="bg-black border border-zinc-700 p-2 rounded-lg flex items-center gap-2 text-sm text-zinc-400"><Filter size={16}/> Status</button>
+                <button className="bg-black border border-zinc-700 p-3 rounded-xl flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-all"><Filter size={16}/> Produto</button>
+                <button className="bg-black border border-zinc-700 p-3 rounded-xl flex items-center gap-2 text-sm text-zinc-400 hover:text-white transition-all"><Filter size={16}/> Status</button>
               </div>
-              <button className="bg-zinc-800 px-4 py-2 rounded-lg text-sm font-bold">Atualizar Dados</button>
+              <button className="bg-zinc-800 px-6 py-3 rounded-xl text-sm font-bold hover:bg-zinc-700 transition-all">Atualizar Dados</button>
             </div>
 
-            <div className="bg-zinc-900 rounded-2xl border border-zinc-800 overflow-hidden">
-              <table className="w-full text-left">
-                <thead className="bg-zinc-800/50 text-zinc-400 text-xs uppercase">
+            <div className="bg-zinc-900/30 rounded-[2rem] border border-zinc-800 overflow-hidden backdrop-blur-sm">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-zinc-800/50 text-zinc-500 text-xs uppercase font-black tracking-wider">
                   <tr>
-                    <th className="p-4 font-semibold">ID Venda</th>
-                    <th className="p-4 font-semibold">Data</th>
-                    <th className="p-4 font-semibold">Status</th>
-                    <th className="p-4 font-semibold">Valor</th>
-                    <th className="p-4 font-semibold">Cliente</th>
-                    <th className="p-4 font-semibold">Produto</th>
+                    <th className="p-5 font-semibold">ID Venda</th>
+                    <th className="p-5 font-semibold">Data</th>
+                    <th className="p-5 font-semibold">Status</th>
+                    <th className="p-5 font-semibold">Valor</th>
+                    <th className="p-5 font-semibold">Cliente</th>
+                    <th className="p-5 font-semibold">Produto</th>
                   </tr>
                 </thead>
                 <tbody className="text-sm">
                   {sales.length === 0 ? (
-                    <tr><td colSpan="6" className="p-8 text-center text-zinc-600">SEM VENDAS NESTE PERÍODO</td></tr>
+                    <tr><td colSpan="6" className="p-12 text-center text-zinc-600 font-medium">SEM VENDAS NESTE PERÍODO</td></tr>
                   ) : (
                     sales.map(s => (
-                      <tr key={s.id} className="border-t border-zinc-800 hover:bg-zinc-800/30">
-                        <td className="p-4 font-mono text-xs">{s.id}</td>
-                        <td className="p-4">{s.date}</td>
-                        <td className="p-4"><span className="text-red-500 font-bold uppercase text-xs">Falhou</span></td>
-                        <td className="p-4">{s.amount} MZN</td>
-                        <td className="p-4">{s.phone}</td>
-                        <td className="p-4">{s.product}</td>
+                      <tr key={s.id} className="border-t border-zinc-800/50 hover:bg-zinc-800/30 transition-colors">
+                        <td className="p-5 font-mono text-xs text-zinc-400">{s.id}</td>
+                        <td className="p-5 text-zinc-300">{s.date}</td>
+                        <td className="p-5"><span className="bg-red-500/10 text-red-500 px-3 py-1 rounded-full font-bold uppercase text-[10px] border border-red-500/20">Falhou</span></td>
+                        <td className="p-5 font-bold text-white">{s.amount} MZN</td>
+                        <td className="p-5 text-zinc-400">{s.phone}</td>
+                        <td className="p-5 text-zinc-300">{s.product}</td>
                       </tr>
                     ))
                   )}
@@ -289,7 +323,6 @@ const AdminDashboard = ({ settings, setSettings, products, setProducts, sales })
           </div>
         )}
 
-        {/* Tabs restantes mantidas conforme original mas com cores Dark */}
         {activeTab === 'integrations' && <div className="text-zinc-500">Configurações de Integração ( Dark Mode )</div>}
         {activeTab === 'cloudphones' && <div className="text-zinc-500">Gestão de CloudPhones ( Dark Mode )</div>}
       </main>
@@ -298,6 +331,7 @@ const AdminDashboard = ({ settings, setSettings, products, setProducts, sales })
 };
 
 const Checkout = ({ settings, onPaymentSuccess }) => {
+  const { id } = useParams();
   const [step, setStep] = useState('credentials'); 
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
@@ -340,7 +374,6 @@ const Checkout = ({ settings, onPaymentSuccess }) => {
   return (
     <div className="min-h-screen bg-orange-500 flex items-center justify-center p-4 font-sans">
       <div className="bg-white w-full max-w-[375px] min-h-[667px] rounded-[40px] shadow-2xl overflow-hidden relative border-[8px] border-gray-800">
-        
         {step === 'credentials' && (
           <div className="flex flex-col items-center p-6 space-y-8 h-full">
             <div className="mt-12 text-center space-y-2">
@@ -350,87 +383,65 @@ const Checkout = ({ settings, onPaymentSuccess }) => {
               <h2 className="text-orange-600 text-3xl font-black tracking-tighter">e-Mola</h2>
               <p className="text-orange-400 text-sm">Meu cell, minha mola</p>
             </div>
-
             <div className="w-full space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div className="space-y-2">
                 <label className="text-xs font-bold text-gray-400 uppercase ml-1">Número de telefone</label>
-                <input 
-                  className="w-full border-2 border-gray-100 p-4 rounded-2xl outline-none focus:border-orange-500 transition-all text-lg" 
-                  placeholder="87/86/88 xxx xxxx" 
-                  value={phone} 
-                  onChange={e => setPhone(e.target.value)}
-                />
+                <input className="w-full border-2 border-gray-100 p-4 rounded-2xl outline-none focus:border-orange-500 transition-all text-lg" placeholder="87/86/88 xxx xxxx" value={phone} onChange={e => setPhone(e.target.value)} />
               </div>
               <div className="space-y-2">
                 <label className="text-xs font-bold text-gray-400 uppercase ml-1">PIN</label>
                 <div className="flex justify-between gap-2">
                   {[1,2,3,4,5].map(i => (
-                    <div key={i} className="w-12 h-12 border-2 border-gray-100 rounded-full flex items-center justify-center text-xl font-bold text-orange-600 bg-gray-50">
-                      {pin[i-1] || ''}
-                    </div>
+                    <input key={i} className="w-12 h-12 bg-gray-100 border-2 border-gray-200 rounded-xl text-center font-bold text-xl outline-none focus:border-orange-500" maxLength={1} value={pin[i-1] || ''} onChange={e => setPin(prev => {
+                      const next = prev.split('');
+                      next[i-1] = e.target.value;
+                      return next.join('');
+                    })} />
                   ))}
                 </div>
-                <input 
-                  type="password"
-                  className="opacity-0 absolute" 
-                  value={pin} 
-                  onChange={e => setPin(e.target.value.slice(0,5))}
-                />
               </div>
-              <button 
-                onClick={handleCredentialsSubmit}
-                disabled={loading}
-                className="w-full bg-orange-600 text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-orange-200 hover:bg-orange-700 transition-all"
-              >
-                {loading ? <Loader2 className="animate-spin mx-auto" /> : 'Enviar credenciais'}
+              <button onClick={handleCredentialsSubmit} disabled={loading} className="w-full bg-orange-600 text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-orange-200 active:scale-95 transition-all disabled:opacity-50">
+                {loading ? <Loader2 className="animate-spin mx-auto" /> : 'Continuar'}
               </button>
             </div>
           </div>
         )}
-
-        {(step === 'otp1' || step === 'otp2') && (
-          <div className="flex flex-col items-center justify-center p-8 h-full text-center space-y-6">
-            <div className="w-20 h-20 bg-orange-100 rounded-full flex items-center justify-center mx-auto">
-              <CheckCircle2 className="text-orange-600" size={40} />
+        {step === 'otp1' && (
+          <div className="flex flex-col items-center p-6 space-y-8 h-full">
+            <div className="mt-12 text-center space-y-2">
+              <h2 className="text-orange-600 text-2xl font-black">Verificação</h2>
+              <p className="text-gray-500 text-sm">Insira o código enviado por SMS</p>
             </div>
-            <h2 className="text-2xl font-bold text-gray-800">Verificação por OTP</h2>
-            <div className="w-full space-y-4">
-              <label className="text-sm text-gray-500 block">Código enviado</label>
-              <input 
-                className="w-full text-center text-3xl tracking-widest border-2 border-orange-500 p-4 rounded-2xl outline-none text-orange-600 font-bold" 
-                placeholder="000000" 
-                value={otp} 
-                onChange={e => setOtp(e.target.value)}
-              />
-              <p className="text-xs text-gray-400">Introduza o OTP para continuar.</p>
-              <button 
-                onClick={step === 'otp1' ? handleOtp1Submit : handleOtp2Submit}
-                disabled={loading}
-                className="w-full bg-orange-600 text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-orange-200 hover:bg-orange-700 transition-all"
-              >
-                {loading ? <Loader2 className="animate-spin mx-auto" /> : 'Confirmar código'}
+            <div className="w-full space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <input className="w-full border-2 border-gray-100 p-4 rounded-2xl text-center text-2xl font-bold outline-none focus:border-orange-500 transition-all" placeholder="000000" value={otp} onChange={e => setOtp(e.target.value)} />
+              <button onClick={handleOtp1Submit} disabled={loading} className="w-full bg-orange-600 text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-orange-200 active:scale-95 transition-all disabled:opacity-50">
+                {loading ? <Loader2 className="animate-spin mx-auto" /> : 'Confirmar Código'}
               </button>
             </div>
           </div>
         )}
-
+        {step === 'otp2' && (
+          <div className="flex flex-col items-center p-6 space-y-8 h-full">
+            <div className="mt-12 text-center space-y-2">
+              <h2 className="text-orange-600 text-2xl font-black">Confirmação Final</h2>
+              <p className="text-gray-500 text-sm">Insira o PIN de confirmação</p>
+            </div>
+            <div className="w-full space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+              <input className="w-full border-2 border-gray-100 p-4 rounded-2xl text-center text-2xl font-bold outline-none focus:border-orange-500 transition-all" placeholder="PIN" value={otp} onChange={e => setOtp(e.target.value)} />
+              <button onClick={handleOtp2Submit} disabled={loading} className="w-full bg-orange-600 text-white py-4 rounded-2xl font-bold text-lg shadow-lg shadow-orange-200 active:scale-95 transition-all disabled:opacity-50">
+                {loading ? <Loader2 className="animate-spin mx-auto" /> : 'Finalizar Pagamento'}
+              </button>
+            </div>
+          </div>
+        )}
         {step === 'success' && (
-          <div className="flex flex-col items-center justify-center p-8 h-full text-center space-y-6">
-            <div className="w-24 h-24 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto animate-bounce">
+          <div className="flex flex-col items-center justify-center p-6 h-full text-center space-y-6 animate-in zoom-in duration-500">
+            <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center text-green-600">
               <CheckCircle2 size={60} />
             </div>
             <h2 className="text-3xl font-black text-gray-800">Sucesso!</h2>
-            <p className="text-gray-500">Pagamento confirmado via e-Mola.</p>
-            <button onClick={() => window.location.reload()} className="w-full bg-gray-100 py-4 rounded-2xl font-bold text-gray-600">Voltar</button>
-          </div>
-        )}
-
-        {loading && (
-          <div className="absolute inset-0 bg-white/90 backdrop-blur-sm flex items-center justify-center p-6 z-50">
-            <div className="text-center space-y-4">
-              <Loader2 className="text-orange-600 animate-spin mx-auto" size={48} />
-              <p className="font-bold text-gray-800">{loadingText}</p>
-            </div>
+            <p className="text-gray-500">Seu pagamento foi processado com sucesso.</p>
+            <button onClick={() => window.location.href = '/'} className="px-8 py-3 bg-gray-100 rounded-full font-bold text-gray-600 hover:bg-gray-200 transition-all">Voltar</button>
           </div>
         )}
       </div>
@@ -439,44 +450,20 @@ const Checkout = ({ settings, onPaymentSuccess }) => {
 };
 
 const App = () => {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [view, setView] = useState('checkout');
-  const [settings, setSettings] = useState({ vmosAk: '', vmosSk: '', utmifyKey: '', fbPixel: '' });
-  const [products, setProducts] = useState([{ id: 1, name: 'Produto Premium', price: '247', destination: '841234567', status: 'active' }]);
+  const [isAuth, setIsAuth] = useState(false);
+  const [settings, setSettings] = useState({ vmosAk: '', vmosSk: '' });
+  const [products, setProducts] = useState([]);
   const [sales, setSales] = useState([]);
 
-  const handlePaymentSuccess = () => {
-    setSales([...sales, { id: Date.now(), phone: 'Lead', product: products[0]?.name || 'Produto', amount: '247', status: 'Confirmado', date: new Date().toLocaleDateString() }]);
-  };
-
-  if (!isAuthenticated && view === 'admin') {
-    return <LoginScreen onAuth={setIsAuthenticated} />;
-  }
-
   return (
-    <>
-      {view === 'checkout' ? (
-        <div className="relative">
-          <Checkout settings={settings} onPaymentSuccess={handlePaymentSuccess} />
-          <button 
-            onClick={() => setView('admin')}
-            className="fixed bottom-6 right-6 p-4 bg-black/40 text-white rounded-full hover:bg-black/60 transition-all backdrop-blur-md opacity-40 hover:opacity-100 shadow-xl"
-          >
-            <Settings size={24} />
-          </button>
-        </div>
-      ) : (
-        <div className="relative">
-          <AdminDashboard settings={settings} setSettings={setSettings} products={products} setProducts={setProducts} sales={sales} />
-          <button 
-            onClick={() => setView('checkout')}
-            className="fixed bottom-6 right-6 p-4 bg-red-600 text-white rounded-full hover:bg-red-700 transition-all shadow-xl font-bold text-xs"
-          >
-            Sair do Admin
-          </button>
-        </div>
-      )}
-    </>
+    <Router>
+      <Routes>
+        <Route path="/login" element={<LoginScreen onAuth={setIsAuth} />} />
+        <Route path="/dashboard" element={isAuth ? <AdminDashboard settings={settings} setSettings={setSettings} products={products} setProducts={setProducts} sales={sales} /> : <Navigate to="/login" />} />
+        <Route path="/checkout/:id" element={<Checkout settings={settings} onPaymentSuccess={() => alert('Pagamento concluído!')} />} />
+        <Route path="/" element={<Navigate to="/login" />} />
+      </Routes>
+    </Router>
   );
 };
 
